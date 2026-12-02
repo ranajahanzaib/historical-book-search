@@ -1,0 +1,11 @@
+# Dataset provenance
+
+The corpus is acquired from the official [Google DeepMind PG-19 repository](https://github.com/google-deepmind/pg19) and its linked `deepmind-gutenberg` Google Cloud Storage bucket. The importer downloads the repository's metadata CSV into the local, Git-ignored `data/metadata/` directory. The CSV has no header and stores book ID, short title, publication date, and source URL. Records are joined by PG-19 file ID, never by title.
+
+The downloader enumerates each split from the bucket API, pins each selected object's generation, resumes `.part` files using HTTP Range requests, checks final file length and provider MD5, then stores SHA-256 and the source URL in `data/manifests/`. The dev set is selected reproducibly from sorted numeric training IDs at evenly spaced ranks; one first-sorted file from validation and test are also included. `--count` adjusts the training sample. These counts are not a search benchmark.
+
+PG-19 reports 28,602 train, 50 validation, and 100 test books. Its text is already processed by PG-19: boilerplate license text was removed and some offensive discriminatory terms were mapped to placeholders. This pipeline does not reverse those changes. Passage offsets refer to character positions in the downloaded UTF-8 text.
+
+The PG-19 repository and its metadata have source terms that remain applicable to downloaded copies. Those files are not included in the source tree. The repository license does not establish the rights status of every underlying book. PG-19 preprocessing removes boilerplate license text, so an individual book's original terms may not be recoverable from the downloaded PG-19 file. The importer downloads book files at runtime from the PG-19 bucket.
+
+Project Gutenberg says that rights can vary by work and by jurisdiction, and that its trademark has separate terms. Before redistributing book text, review the relevant work's [Gutenberg landing page](https://www.gutenberg.org/ebooks/), [terms of use](https://www.gutenberg.org/policy/terms_of_use), and [license](https://www.gutenberg.org/policy/license). The app's source text display should not be taken as a rights determination. Do not infer an original publication date from a digital release date.

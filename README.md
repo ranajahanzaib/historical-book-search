@@ -1,55 +1,80 @@
-# Project Title
+# Folio Index
 
-[![GitHub license](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen.svg)](./CONTRIBUTING.md)
+**Search the written past.** Folio Index is a research interface for exploring complete historical books in Google DeepMind's PG-19 collection. Search passages, narrow results by publication period and dataset split, open the source at a reproducible text offset, and copy a citation back to the corpus record.
 
-One-line description of what this project does and who it's for.
+![Folio Index search workspace showing BM25 passage results for "electric light"](docs/screenshots/overview.png)
 
-## Features
+## Key features
 
-- Feature one
-- Feature two
-- Feature three
+- **Full-text lexical & exact-phrase search:** Queries a local SQLite FTS5 index with BM25 ranking (`scripts/search_index.py`) and supports case-insensitive exact-phrase matching against passage text.
+- **Period & split filtering:** Narrow results by publication period (`Before 1700`, `1700–1799`, `1800–1850`, `1851–1918`) and PG-19 dataset split (`train`, `validation`, `test`).
+- **Passages & Books views:** Inspect individual matching passages or deduplicate results by book, with sorting by relevance or publication date.
+- **Reproducible Source Reader:** Open any result at its exact Unicode character offset (`/reader/[id]`), adjust reading text size, and copy a formatted source citation.
+- **Light & dark themes:** Switch between paper-light and dark reading-room themes.
+- **Corpus integrity & evaluation tooling:** Verify every indexed passage offset against its raw book file (`scripts/verify_citations.py`) and compute IR ranking metrics from supplied qrels (`scripts/evaluate.py`).
 
-## Getting Started
+## Interface gallery
 
-### Prerequisites
+| Source Reader | Dark Theme |
+| --- | --- |
+| ![Folio Index Source Reader displaying Norfolk Annals at character offset 1,478,102](docs/screenshots/reader.png) | ![Folio Index search results in dark theme](docs/screenshots/dark-mode.png) |
+| *Source Reader positioned at a cited Unicode character offset with text-size and citation controls.* | *Dark reading-room theme with exact-phrase and split filters.* |
 
-List anything the user needs to have installed before they can use this project.
+## Working development corpus
 
-### Installation
+The development profile contains 102 PG-19 books: 100 deterministically sampled training books, one validation book, and one test book. Full book files are downloaded from the official public bucket, checked against object size and MD5, and recorded with SHA-256 checksums. The sample contains 36,912 passages indexed in a local SQLite FTS5 full-text index. Exact phrase lookup checks source passage text; keyword retrieval uses SQLite BM25 over title and passage text.
+
+The development sample is distinct from PG-19's full published counts (28,602 train, 50 validation, 100 test). Semantic and hybrid retrieval are not available. No search benchmark or relevance judgments are included.
+
+## Quick start
+
+Requirements: Node.js, pnpm, Python 3.11 or later, and internet access for corpus acquisition.
 
 ```bash
-# Clone the repository
-git clone https://github.com/username/repo-name.git
-cd repo-name
-
-# Install dependencies
-# add your install command here
+make setup
+make download PROFILE=dev COUNT=100
+make dev
 ```
 
-### Usage
+Open [http://localhost:3006](http://localhost:3006). The app defaults to port 3006; choose another available port with `make dev PORT=3000`. The first corpus acquisition downloads complete book files (about 75 MB for the development profile) and can resume interrupted downloads. Imported sources and generated indexes are excluded from Git.
+
+## Corpus provenance
+
+PG-19 contains books extracted from Project Gutenberg and published before 1919. The official repository reports 28,602 train, 50 validation, and 100 test books. Its documented preprocessing removes boilerplate license text and replaces some discriminatory terms with placeholders. This pipeline does not reverse those changes. The metadata CSV is joined using verified PG-19 book IDs; unknown publication dates stay unknown. PG-19 is a language-modeling corpus, not a search relevance benchmark.
+
+- [PG-19 repository and dataset notes](https://github.com/google-deepmind/pg19)
+- [PG-19 source bucket](https://console.cloud.google.com/storage/browser/deepmind-gutenberg)
+- [PG-19 paper](https://arxiv.org/abs/1911.05507)
+- [Project Gutenberg offline catalogs](https://www.gutenberg.org/ebooks/offline_catalogs.html)
+
+To acquire a larger research sample, run `python3 scripts/prepare_corpus.py --profile research --count 3000`. A complete source-corpus import is available with `--profile full`, but full-corpus storage, duration, and resource use have not been measured. Index construction streams passage batches into a temporary SQLite index and processes one source book at a time.
+
+## Commands
 
 ```bash
-# Add your run command here
+make setup
+make download PROFILE=dev COUNT=100
+make dev
+make build
+make lint
+make typecheck
+make verify-citations
+make status
 ```
 
-## Contributing
+## Architecture and current limits
 
-We'd love to accept your patches and contributions to this project. There are just a few guidelines you need to follow.
+The Next.js application serves the interface and a local API. The API delegates lexical retrieval to `scripts/search_index.py`, which queries the local SQLite FTS5 index. The ingestion script acquires source files, verifies integrity, creates passage offsets, builds an atomic index generation, and writes corpus status. The reader loads source text on demand and positions by Unicode character offset; the citation is exact to the PG-19 transcription and does not imply a printed page number.
 
-### [Code of Conduct](./CODE_OF_CONDUCT.md)
+The app currently provides a Next.js interface and local API backed by SQLite FTS5. It does not include a Go public API, Rust/Tantivy service, semantic retrieval, Gutenberg catalog enrichment, or analytics workspace. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
 
-This project follows the [Contributor Covenant](https://www.contributor-covenant.org/) as its Code of Conduct, and we expect all project participants to adhere to it. Kindly read the [full guide](./CODE_OF_CONDUCT.md) to understand what actions will not be tolerated.
+An evaluation CLI can score explicitly supplied qrels and retrieval runs with standard ranking metrics, but this repository has no reviewed judgments or benchmark results yet. See [evaluation instructions](docs/evaluation.md).
 
-### [Contributing Guide](./CONTRIBUTING.md)
+The importer downloads PG-19 metadata and books from their source repositories; those files are excluded from the source tree and retain their source terms. Book texts originate in Project Gutenberg and can have work-specific and jurisdiction-specific terms. PG-19 removes the original license boilerplate during preprocessing, so review [dataset provenance](docs/dataset.md) before redistributing content.
 
-Read our [contributing guide](./CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes to the project.
+## Attribution & Third-party Licenses
 
-### Issues
-
-Feel free to submit issues and enhancement requests. Use the template provided when creating an issue to ensure your request is clear and actionable.
-
-See the open issues for a complete list of proposed features (and known issues).
+Dependencies are resolved from their package registries during setup. Downloaded dataset files are excluded from the source tree and retain their source terms; see [dataset provenance](docs/dataset.md).
 
 ## License & Custom Work
 
