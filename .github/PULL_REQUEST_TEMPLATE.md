@@ -1,10 +1,8 @@
-Fixes #<issue_number_goes_here>
-
-> It's a good idea to open an issue first for discussion.
+<!-- If applicable, link the issue this pull request closes, for example: Closes #123. -->
 
 **Description**
 A brief summary of what this PR does and why.
 
-- [ ] Tests pass
+- [ ] Relevant checks pass (or their status is described below)
 - [ ] README updated if needed
-- [ ] No breaking changes (or described below)
+- [ ] Breaking changes are described below, if applicable
