@@ -1,0 +1,13 @@
+{
+  "name": "folio-index",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.6.3",
+  "scripts": {
+    "dev": "pnpm --dir apps/web dev",
+    "build": "pnpm --dir apps/web build",
+    "lint": "pnpm --dir apps/web lint",
+    "typecheck": "pnpm --dir apps/web exec tsc --noEmit",
+    "corpus:dev": "python3 scripts/prepare_corpus.py --profile dev"
+  }
+}

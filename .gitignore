@@ -73,4 +73,19 @@ yarn-error.log*
 # Python
 venv
 
+# Local implementation brief; public product documentation is in README.md and docs/.
 PLAN.md
+
+# Downloaded corpus and generated indexes
+/data/raw/**
+/data/processed/**
+/data/indexes/**
+/data/manifests/*.json
+/data/metadata/pg19-metadata.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/indexes/.gitkeep
+
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
