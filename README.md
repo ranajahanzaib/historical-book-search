@@ -13,6 +13,7 @@
 - **Versioned citations:** Inspect verified passage references and export plain text, Markdown, BibTeX, RIS, CSL-JSON, APA, MLA or Chicago citations. See [citation instructions](docs/citations.md).
 - **Corpus analytics:** Build Parquet coverage and quality artifacts, DuckDB queries, and downloadable reports. See [analytics instructions](docs/analytics.md).
 - **Catalog metadata:** Enrich the corpus with a normalized Gutenberg metadata store and traceable dates. See [metadata instructions](docs/metadata.md).
+- **Rust ingestion:** Normalize and segment complete source books with reproducible offsets. See [ingestion instructions](docs/rust-ingestion.md).
 - **Light & dark themes:** Switch between paper-light and dark reading-room themes.
 - **Corpus integrity & evaluation tooling:** Verify every indexed passage offset against its raw book file (`scripts/verify_citations.py`) and compute IR ranking metrics from supplied qrels (`scripts/evaluate.py`).
 
