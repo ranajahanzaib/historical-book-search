@@ -89,3 +89,8 @@ PLAN.md
 # Python runtime artifacts
 __pycache__/
 *.py[cod]
+
+# Local analytics artifacts and environments
+/data/analytics/**
+/data/metadata/pg-catalog.csv.gz
+**/.venv/
