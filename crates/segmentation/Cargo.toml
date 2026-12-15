@@ -1,0 +1,12 @@
+[package]
+name = "folio-segmentation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+regex.workspace = true
+unicode-normalization.workspace = true
+unicode-segmentation.workspace = true
