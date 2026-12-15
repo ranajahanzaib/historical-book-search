@@ -133,9 +133,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", choices=("dev", "research", "full"), default="dev")
     parser.add_argument("--count", type=int, default=100, help="Book count for dev/research profiles")
+    parser.add_argument("--gutenberg-catalog", type=Path, help="Enrich the completed import from a Gutenberg RDF catalog")
+    parser.add_argument("--date-metadata", type=Path, help="Sourced original and edition dates for enrichment")
     args = parser.parse_args()
     if args.count < 1:
         parser.error("--count must be positive")
+    if args.date_metadata and not args.gutenberg_catalog:
+        parser.error("--date-metadata requires --gutenberg-catalog")
+    if args.gutenberg_catalog and not args.gutenberg_catalog.exists():
+        parser.error("--gutenberg-catalog must exist")
+    if args.date_metadata and not args.date_metadata.is_file():
+        parser.error("--date-metadata must be a file")
     META.mkdir(parents=True, exist_ok=True)
     RAW.mkdir(parents=True, exist_ok=True)
     meta_path = META / "pg19-metadata.csv"
@@ -216,6 +224,11 @@ def main() -> None:
     status["passages"] = sum(book["passage_count"] for book in books)
     (ROOT / "data/processed/corpus-status.json").write_text(json.dumps(status), encoding="utf-8")
     print(f"Imported {len(books)} full books into {status['passages']} passages; generation {generation}")
+    if args.gutenberg_catalog:
+        from gutenberg_metadata import enrich
+        database_path = Path(os.environ.get("FOLIO_METADATA_DATABASE", ROOT / "data/indexes/folio-metadata.sqlite"))
+        snapshot = enrich(ROOT, args.gutenberg_catalog, database_path, args.date_metadata)
+        print(f"Imported metadata snapshot {snapshot}")
 
 
 if __name__ == "__main__":

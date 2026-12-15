@@ -55,7 +55,7 @@ jobs:
       - name: Compile Python scripts
         run: python -m py_compile scripts/*.py
 
-      - name: Test citations and analytics
+      - name: Test corpus services
         run: uv run --locked --project pipelines/analytics python -m unittest discover -s tests -v
 
       - name: Build frontend

@@ -27,6 +27,12 @@ type ReaderData = {
   focus_end: number;
   source_length: number;
 };
+type CatalogMetadata = {
+  book_id: string;
+  catalog_match: number;
+  catalog_title: string | null;
+  agents: Array<{ role: string; name: string | null }>;
+};
 
 export default function ReaderPage() {
   const params = useParams<{ id: string }>();
@@ -36,6 +42,7 @@ export default function ReaderPage() {
   const [size, setSize] = useState(19);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
+  const [catalog, setCatalog] = useState<CatalogMetadata | null>(null);
   const passageId = search.get("passage");
   const offset = Number(search.get("offset") ?? 0);
   const focusEnd = Number(search.get("end") ?? offset);
@@ -82,6 +89,16 @@ export default function ReaderPage() {
     };
   }, [focusEnd, offset, params.id]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/metadata/${encodeURIComponent(params.id)}`, { signal: controller.signal })
+      .then(async (response) => {
+        if (response.ok) setCatalog((await response.json()) as CatalogMetadata);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [params.id]);
+
   const copyCitation = async () => {
     if (!passageId) return;
     try {
@@ -96,6 +113,10 @@ export default function ReaderPage() {
       setCopyError(failure instanceof Error ? failure.message : "Could not copy citation.");
     }
   };
+  const catalogAuthors = catalog?.agents
+    .filter((agent) => agent.role === "author" && agent.name)
+    .map((agent) => agent.name)
+    .join(" · ");
 
   return (
     <main className="app reader-app">
@@ -137,6 +158,12 @@ export default function ReaderPage() {
               {data.source_length.toLocaleString()} characters<span>·</span>
               Source character {data.offset.toLocaleString()}
             </div>
+            {catalog?.book_id === params.id && !!catalog.catalog_match && (
+              <p className="reader-note">
+                Gutenberg catalog · {catalog.catalog_title ?? "Title unavailable"}
+                {catalogAuthors && ` · ${catalogAuthors}`}
+              </p>
+            )}
           </div>
           <div className="reader-toolbar">
             <Link href={returnHref} className="return-results">

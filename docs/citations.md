@@ -8,7 +8,7 @@ Citations identify the indexed passage and its source character range. Positions
 
 A citation permalink includes the corpus generation, the SHA-256 checksum of the source file and a reference hash covering the segmentation version, passage ID, offsets and normalized indexed text. The resolver checks the recorded source checksum and compares indexed text with the source at the recorded offsets. A changed generation, source or passage produces an explanatory error. Previous corpus generations are not retained by the importer.
 
-The source link points to the recorded PG-19 object generation. Book titles and dates come from PG-19 metadata. Author fields are included only when supplied as structured metadata. The current importer does not enrich author records, and missing dates remain unknown. Bibliographic styles use the available fields and include the passage locator and permalink.
+The source link points to the recorded PG-19 object generation. Book titles and dates come from PG-19 metadata. Author fields are included only when supplied as structured metadata. The citation formatter uses the PG-19 book records. Optional catalog enrichment is available in the separate [metadata store](metadata.md). Missing dates remain unknown. Bibliographic styles use the available fields and include the passage locator and permalink.
 
 ## Verification
 

@@ -94,3 +94,6 @@ __pycache__/
 /data/analytics/**
 /data/metadata/pg-catalog.csv.gz
 **/.venv/
+
+# Downloaded Gutenberg catalog archive
+/data/metadata/rdf-files.tar.bz2
