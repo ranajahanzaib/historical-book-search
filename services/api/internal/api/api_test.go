@@ -196,6 +196,43 @@ func TestInvalidProviderQuery(t *testing.T) {
 		t.Fatal(status)
 	}
 }
+
+func TestSpellingSuggestionsAndInspection(t *testing.T) {
+	s := fixtureStore(t)
+	year := 1812
+	hit := Hit{ID: "train-42-00000", BookID: "42", Split: "train", Year: &year, End: 1, Score: 2}
+	up := provider(t, s.Corpus.Generation, []Hit{hit}, func(input SearchInput) {
+		if !input.Explain || len(input.Variants["public"]) != 1 || input.Variants["public"][0] != "publick" {
+			t.Errorf("missing inspection options: %#v", input)
+		}
+	})
+	defer up.Close()
+	h := testServer(s, NewSearchService(up.URL, "", ""), 100)
+	status, body := request(t, h, "/api/v1/search/variants?q=publick+magick")
+	if status != 200 {
+		t.Fatal(status, body)
+	}
+	groups := body["groups"].([]any)
+	if len(groups) != 2 || groups[0].(map[string]any)["alternatives"].([]any)[0].(map[string]any)["kind"] != "dictionary" ||
+		groups[1].(map[string]any)["alternatives"].([]any)[0].(map[string]any)["kind"] != "heuristic" {
+		t.Fatal(body)
+	}
+	status, body = request(t, h, "/api/v1/search?q=public&explain=true&variants=%7B%22public%22%3A%5B%22publick%22%5D%7D")
+	if status != 200 || body["applied_filters"] == nil {
+		t.Fatal(status, body)
+	}
+	for _, path := range []string{
+		"/api/v1/search?q=public&variants=bad",
+		"/api/v1/search?q=public&exact=true&variants=%7B%22public%22%3A%5B%22publick%22%5D%7D",
+		"/api/v1/search?q=public&explain=maybe",
+		"/api/v1/search/variants?q=",
+	} {
+		status, _ := request(t, h, path)
+		if status != 400 {
+			t.Errorf("%s: %d", path, status)
+		}
+	}
+}
 func TestMiddlewareAndValidation(t *testing.T) {
 	s := fixtureStore(t)
 	h := testServer(s, NewSearchService("", "", ""), 2)

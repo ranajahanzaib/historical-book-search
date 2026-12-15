@@ -17,6 +17,8 @@ export type SearchHit = {
   start: number;
   end: number;
   score: number;
+  bm25_score?: number;
+  matched_terms?: string[];
   similarity?: number;
   lexical_rank?: number;
   semantic_rank?: number;
@@ -31,6 +33,15 @@ export type SearchResponse = {
   warnings: string[];
   next_cursor?: string;
   candidate_limit?: number;
+  applied_filters?: {
+    splits: Split[];
+    year_from: number | null;
+    year_to: number | null;
+    language: string;
+    exact: boolean;
+    mode: SearchMode;
+    variants: Record<string, string[]> | null;
+  };
 };
 export type ReaderResponse = {
   book: { book_id: string; title: string; publication_date: number | null; split: Split };

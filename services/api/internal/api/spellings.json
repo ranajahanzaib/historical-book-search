@@ -1,0 +1,8 @@
+[
+  {"terms":["publick","public"],"source":"https://en.wiktionary.org/wiki/publick"},
+  {"terms":["musick","music"],"source":"https://en.wiktionary.org/wiki/musick"},
+  {"terms":["musicke","music"],"source":"https://en.wiktionary.org/wiki/musicke"},
+  {"terms":["æther","ether"],"source":"https://en.wiktionary.org/wiki/%C3%A6ther"},
+  {"terms":["aether","ether"],"source":"https://en.wiktionary.org/wiki/aether"},
+  {"terms":["automaton","automata","automatons"],"source":"https://en.wiktionary.org/wiki/automaton","relation":"inflection"}
+]

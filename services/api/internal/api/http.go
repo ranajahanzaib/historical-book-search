@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 type Config struct {
@@ -109,6 +111,13 @@ func (s *Server) Handler() http.Handler {
 		out["corpus"] = map[string]any{"profile": s.Store.Corpus.Profile, "source": s.Store.Corpus.Source, "books": s.Store.Corpus.Books, "passages": s.Store.Corpus.Passages, "generation": s.Store.Corpus.Generation}
 		out["elapsed_ms"] = time.Since(start).Milliseconds()
 		return out, nil
+	}))
+	mux.HandleFunc("GET /api/v1/search/variants", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		if q == "" || utf8.RuneCountInString(q) > 300 || strings.IndexFunc(q, unicode.IsControl) >= 0 {
+			return nil, fail(400, "A query between 1 and 300 characters is required.")
+		}
+		return map[string]any{"groups": spellingSuggestions(q)}, nil
 	}))
 	mux.HandleFunc("GET /api/v1/books", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		offset, limit, fp, err := s.listPage(r, "books")
