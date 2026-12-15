@@ -422,9 +422,11 @@ name = "folio-retrieval"
 version = "0.1.0"
 dependencies = [
  "folio-indexer",
+ "folio-segmentation",
  "regex",
  "serde",
  "tantivy",
+ "unicode-normalization",
 ]
 
 [[package]]

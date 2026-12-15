@@ -1337,3 +1337,105 @@ body {
 .citation-page select, .citation-page button { border: 1px solid #918b7c; padding: .5rem .75rem; }
 .citation-output { white-space: pre-wrap; padding: 1rem; border: 1px solid #918b7c; }
 .citation-checksum { font-family: monospace; font-size: .8rem; }
+
+.search-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 12px;
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+.search-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.search-options select,
+.spelling-panel input:not([type="checkbox"]) {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 8px;
+}
+.spelling-editor {
+  position: relative;
+}
+.spelling-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: min(440px, 80vw);
+  padding: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px #0002;
+}
+.spelling-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.spelling-row input:not([type="checkbox"]) {
+  width: 110px;
+}
+.spelling-panel button,
+.spelling-panel a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.ranking-details {
+  margin: 10px 0;
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+.ranking-details summary {
+  cursor: pointer;
+}
+.ranking-details dl {
+  display: grid;
+  grid-template-columns: minmax(100px, 160px) 1fr;
+  gap: 4px 12px;
+}
+.ranking-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.search-warning {
+  color: var(--muted);
+  font: 13px/1.5 var(--sans);
+}
+.applied-spelling {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  margin: 3px 3px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--green-soft);
+  color: var(--ink);
+}
+.applied-spelling button {
+  color: var(--green);
+  font-size: 16px;
+}
+@media (max-width: 600px) {
+  .spelling-panel {
+    position: fixed;
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    max-height: 65vh;
+    overflow: auto;
+  }
+}

@@ -61,3 +61,13 @@ cargo clippy --locked --workspace --all-targets -- -D warnings
 ```
 
 The service tests cover query operators, filters, literal matching, source integrity and quotations spanning passage boundaries.
+
+## Historical spellings and ranking details
+
+The public search endpoint accepts `variants` as a JSON object mapping a query word to up to four alternatives. Alternatives are matched alongside the original word in lexical clauses and quoted phrases, preserving phrase order and proximity. Prefix and fuzzy clauses retain their original meanings. Exact substring searches cannot use variants. The original passage text and citation offsets remain unchanged.
+
+Use `GET /api/v1/search/variants?q=public` to obtain suggestions. Dictionary entries link to their source in `services/api/internal/api/spellings.json`. Rules such as replacing a final `-ick` with `-ic` are labeled heuristic. The web editor lets readers select, edit, remove or add alternatives before searching.
+
+Set `explain=true` on search requests to include available BM25 scores, lexical and semantic ranks, vector similarity, fusion and reranker scores, matching terms and applied filters. Matching terms are the indexed tokens present in the returned document fields for positive query clauses. A phrase or metadata field can contribute a term even when it does not occur in the displayed passage. Unavailable scores are omitted. Detailed matching is opt-in because it adds work per result.
+
+Dictionary entries can also include explicitly labeled inflections, such as the plural forms of “automaton”. These are offered for exploration and are never applied automatically.

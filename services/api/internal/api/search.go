@@ -27,6 +27,8 @@ type Hit struct {
 	Start         int      `json:"start"`
 	End           int      `json:"end"`
 	Score         float64  `json:"score"`
+	BM25Score     *float64 `json:"bm25_score,omitempty"`
+	MatchedTerms  []string `json:"matched_terms,omitempty"`
 	Similarity    *float64 `json:"similarity,omitempty"`
 	LexicalRank   *int     `json:"lexical_rank,omitempty"`
 	SemanticRank  *int     `json:"semantic_rank,omitempty"`
@@ -34,14 +36,16 @@ type Hit struct {
 	RerankerScore *float64 `json:"reranker_score,omitempty"`
 }
 type SearchInput struct {
-	Query    string   `json:"query"`
-	Exact    bool     `json:"exact"`
-	Splits   []string `json:"splits"`
-	YearFrom *int     `json:"year_from"`
-	YearTo   *int     `json:"year_to"`
-	Language string   `json:"language,omitempty"`
-	Limit    int      `json:"limit"`
-	Offset   int      `json:"offset"`
+	Query    string              `json:"query"`
+	Exact    bool                `json:"exact"`
+	Splits   []string            `json:"splits"`
+	YearFrom *int                `json:"year_from"`
+	YearTo   *int                `json:"year_to"`
+	Language string              `json:"language,omitempty"`
+	Limit    int                 `json:"limit"`
+	Offset   int                 `json:"offset"`
+	Variants map[string][]string `json:"variants,omitempty"`
+	Explain  bool                `json:"explain,omitempty"`
 }
 type ProviderResult struct {
 	Results    []Hit  `json:"results"`
@@ -106,6 +110,18 @@ func parseSearch(q url.Values) (SearchOptions, error) {
 	}
 	o.Query = strings.TrimSpace(q.Get("q"))
 	o.Exact = q.Get("exact") == "true"
+	if v := q.Get("explain"); v != "" && v != "true" && v != "false" {
+		return o, fail(400, "Invalid explain flag.")
+	}
+	o.Explain = q.Get("explain") == "true"
+	var err error
+	o.Variants, err = parseVariants(q.Get("variants"))
+	if err != nil {
+		return o, err
+	}
+	if o.Exact && len(o.Variants) > 0 {
+		return o, fail(400, "Spelling variants cannot be used with exact matching.")
+	}
 	o.Language = q.Get("language")
 	if o.Mode == "" {
 		o.Mode = "lexical"
@@ -419,6 +435,12 @@ func (s *SearchService) Search(ctx context.Context, o SearchOptions, generation 
 		hits = []Hit{}
 	}
 	result := map[string]any{"results": hits, "total": total, "warnings": warnings, "generation": generation}
+	if o.Explain {
+		result["applied_filters"] = map[string]any{
+			"splits": o.Splits, "year_from": o.YearFrom, "year_to": o.YearTo,
+			"language": o.Language, "exact": o.Exact, "mode": o.Mode, "variants": o.Variants,
+		}
+	}
 	if offset+len(hits) < total && offset+len(hits) <= 10000 {
 		result["next_cursor"] = nextCursor(offset+len(hits), fp)
 	}

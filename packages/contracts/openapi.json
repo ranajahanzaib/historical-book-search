@@ -303,6 +303,23 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "variants",
+            "in": "query",
+            "description": "JSON object mapping query words to selected alternative spellings. Exact matching cannot be combined with variants.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "explain",
+            "in": "query",
+            "description": "Include per-result ranking details and applied filters.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -2130,6 +2147,108 @@
           }
         }
       }
+    },
+    "/search/variants": {
+      "get": {
+        "operationId": "searchSpellingSuggestions",
+        "description": "Return dictionary-backed and heuristic spelling suggestions for a query.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Spelling suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "groups"
+                  ],
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "term",
+                          "alternatives"
+                        ],
+                        "properties": {
+                          "term": {
+                            "type": "string"
+                          },
+                          "alternatives": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "term",
+                                "kind"
+                              ],
+                              "properties": {
+                                "term": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "dictionary",
+                                    "heuristic"
+                                  ]
+                                },
+                                "source": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "relation": {
+                                  "type": "string",
+                                  "enum": [
+                                    "inflection"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2267,6 +2386,15 @@
           },
           "reranker_score": {
             "type": "number"
+          },
+          "bm25_score": {
+            "type": "number"
+          },
+          "matched_terms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -2310,6 +2438,55 @@
           },
           "candidate_limit": {
             "type": "integer"
+          },
+          "applied_filters": {
+            "type": "object",
+            "properties": {
+              "splits": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "year_from": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "year_to": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "language": {
+                "type": "string"
+              },
+              "exact": {
+                "type": "boolean"
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "lexical",
+                  "semantic",
+                  "hybrid"
+                ]
+              },
+              "variants": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         },
         "required": [

@@ -126,6 +126,63 @@ async fn search_and_verify_sources() {
     assert_eq!(status, StatusCode::CONFLICT);
 }
 
+#[tokio::test]
+async fn spelling_expansion_and_ranking_details() {
+    let temp = tempfile::tempdir().unwrap();
+    let index = fixture(temp.path());
+    let app = folio_search::router(&index, &temp.path().join("raw")).unwrap();
+    let (status, plain) = post(app.clone(), "/internal/search", json!({"query":"public"})).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(plain["total"], 0);
+    let (status, expanded) = post(
+        app.clone(),
+        "/internal/search",
+        json!({"query":"public","variants":{"public":["publick"]},"explain":true}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(expanded["total"].as_u64().unwrap() > 0);
+    assert_eq!(expanded["results"][0]["matched_terms"], json!(["publick"]));
+    assert!(expanded["results"][0]["bm25_score"].as_f64().unwrap() > 0.0);
+    assert!(
+        expanded["results"][0]["passage"]
+            .as_str()
+            .unwrap()
+            .contains("publick")
+    );
+    let (status, phrase) = post(
+        app.clone(),
+        "/internal/search",
+        json!({"query":"\"public\"","variants":{"public":["publick"]}}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(phrase["total"].as_u64().unwrap() > 0);
+    let (status, separated) = post(
+        app.clone(),
+        "/internal/search",
+        json!({"query":"\"public music\"","variants":{"public":["publick"]}}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(separated["total"], 0);
+    let (status, fuzzy) = post(
+        app.clone(),
+        "/internal/search",
+        json!({"query":"public~1","explain":true}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(fuzzy["results"][0]["matched_terms"], json!(["publick"]));
+    let (status, _) = post(
+        app,
+        "/internal/search",
+        json!({"query":"public","variants":{"public":["bad*"]}}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
 #[test]
 fn refuses_corrupt_or_existing_indexes() {
     let temp = tempfile::tempdir().unwrap();

@@ -1,6 +1,7 @@
 "use client";
 
-import type { SearchHit, SearchResponse } from "@folio/contracts";
+import type { SearchHit, SearchMode, SearchResponse } from "@folio/contracts";
+import { SpellingEditor, type Variants } from "../components/SpellingEditor";
 import Link from "next/link";
 
 import {
@@ -86,6 +87,12 @@ export default function Home() {
   const [showFilters, setShowFilters] = useState(true);
   const [error, setError] = useState("");
   const [splits, setSplits] = useState(["train", "validation", "test"]);
+  const [variants, setVariants] = useState<Variants>({});
+  const [variantQuery, setVariantQuery] = useState("");
+  const [explain, setExplain] = useState(false);
+  const [mode, setMode] = useState<SearchMode>("lexical");
+  const [warnings, setWarnings] = useState<string[]>([]);
+  const [filters, setFilters] = useState<Payload["applied_filters"]>();
 
   const runSearch = useCallback(
     async (
@@ -93,6 +100,7 @@ export default function Home() {
       selectedSplits = splits,
       selectedPeriod = period,
       selectedExact = exact,
+      options: { variants?: Variants; explain?: boolean; mode?: SearchMode } = {},
     ) => {
       const q = value.trim();
       if (!q) return;
@@ -105,6 +113,14 @@ export default function Home() {
         period: selectedPeriod,
         split: selectedSplits.join(","),
       });
+      const selectedVariants = selectedExact ? {} : options.variants ?? (q === variantQuery ? variants : {});
+      const selectedExplain = options.explain ?? explain;
+      const selectedMode = options.mode ?? mode;
+      if (Object.keys(selectedVariants).length) params.set("variants", JSON.stringify(selectedVariants));
+      if (selectedExplain) params.set("explain", "true");
+      if (selectedMode !== "lexical") params.set("mode", selectedMode);
+      setVariants(selectedVariants);
+      setVariantQuery(q);
       history.replaceState(null, "", `?${params.toString()}`);
       try {
         const response = await fetch(`/api/search?${params}`, {
@@ -117,6 +133,8 @@ export default function Home() {
         setTotal(data.total);
         setElapsed(data.elapsed_ms);
         setCorpus(data.corpus);
+        setWarnings(data.warnings ?? []);
+        setFilters(data.applied_filters);
       } catch (e) {
         setError(
           e instanceof Error ? e.message : "Search failed. Please try again.",
@@ -125,7 +143,7 @@ export default function Home() {
         setBusy(false);
       }
     },
-    [exact, period, query, splits],
+    [exact, period, query, splits, variantQuery, variants, explain, mode],
   );
 
   useEffect(() => {
@@ -141,12 +159,26 @@ export default function Home() {
       const selectedSplits = (params.get("split") ?? "train,validation,test")
         .split(",")
         .filter((value) => ["train", "validation", "test"].includes(value));
+      let selectedVariants: Variants = {};
+      try {
+        const parsed: unknown = JSON.parse(params.get("variants") ?? "{}");
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+          Object.values(parsed).every((value) => Array.isArray(value) && value.every((term) => typeof term === "string")))
+          selectedVariants = parsed as Variants;
+      } catch {}
+      const selectedExplain = params.get("explain") === "true";
+      const rawMode = params.get("mode");
+      const selectedMode: SearchMode = rawMode === "hybrid" || rawMode === "semantic" ? rawMode : "lexical";
       queueMicrotask(() => {
         setQuery(q);
         setExact(selectedExact);
         setPeriod(selectedPeriod);
         setSplits(selectedSplits);
-        void runSearch(q, selectedSplits, selectedPeriod, selectedExact);
+        setVariants(selectedVariants);
+        setVariantQuery(q);
+        setExplain(selectedExplain);
+        setMode(selectedMode);
+        void runSearch(q, selectedSplits, selectedPeriod, selectedExact, { variants: selectedVariants, explain: selectedExplain, mode: selectedMode });
       });
     }
     void fetch("/api/health")
@@ -216,6 +248,9 @@ export default function Home() {
       period,
       split: splits.join(","),
     });
+    if (variantQuery === submitted && Object.keys(variants).length) params.set("variants", JSON.stringify(variants));
+    if (explain) params.set("explain", "true");
+    if (mode !== "lexical") params.set("mode", mode);
     return `/reader/${hit.book_id}?${params.toString()}`;
   };
 
@@ -287,6 +322,9 @@ export default function Home() {
                 setQuery("");
                 setSubmitted("");
                 setResults([]);
+                setVariants({});
+                setVariantQuery("");
+                setWarnings([]);
                 history.replaceState(null, "", location.pathname);
               }}
             >
@@ -321,6 +359,31 @@ export default function Home() {
           >
             <SlidersHorizontal size={14} /> Advanced search
           </button>
+        </div>
+        <div className="search-options">
+          <label>
+            Retrieval mode{" "}
+            <select value={mode} onChange={(e) => {
+              const next = e.target.value as SearchMode;
+              setMode(next);
+              if (submitted) void runSearch(submitted, splits, period, exact, { mode: next });
+            }}>
+              <option value="lexical">Lexical</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="semantic">Semantic</option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" checked={explain} onChange={(e) => {
+              setExplain(e.target.checked);
+              if (submitted) void runSearch(submitted, splits, period, exact, { explain: e.target.checked });
+            }} /> Ranking inspector
+          </label>
+          {!exact && <SpellingEditor key={query} query={query} applied={query.trim() === variantQuery ? variants : {}} onApply={(next) => {
+            setVariants(next);
+            setVariantQuery(query.trim());
+            void runSearch(query, splits, period, exact, { variants: next });
+          }} />}
         </div>
       </section>
 
@@ -507,6 +570,7 @@ export default function Home() {
                 </button>
               </div>
             )}
+            {warnings.map((warning) => <p className="search-warning" role="status" key={warning}>{warning}</p>)}
             {citationError && (
               <div className="error-banner" role="alert">
                 {citationError}
@@ -600,7 +664,7 @@ export default function Home() {
                         </span>
                       </div>
                       <p className="passage">
-                        {highlight(hit.passage, submitted, exact)}
+                        {highlight(hit.passage, submitted, exact, Object.values(variants).flat())}
                       </p>
                       <div className="result-bottom">
                         <span>
@@ -612,6 +676,21 @@ export default function Home() {
                           SCORE {hit.score.toFixed(3)}
                         </span>
                       </div>
+                      {explain && (
+                        <details className="ranking-details">
+                          <summary>Ranking details</summary>
+                          <dl>
+                            <dt>Lexical rank</dt><dd>{hit.lexical_rank ?? "Unavailable"}</dd>
+                            <dt>BM25 score</dt><dd>{hit.bm25_score?.toFixed(4) ?? "Unavailable"}</dd>
+                            <dt>Semantic rank</dt><dd>{hit.semantic_rank ?? "Unavailable"}</dd>
+                            <dt>Vector similarity</dt><dd>{hit.similarity?.toFixed(4) ?? "Unavailable"}</dd>
+                            <dt>Fusion score</dt><dd>{hit.fusion_score?.toFixed(4) ?? "Unavailable"}</dd>
+                            <dt>Reranker score</dt><dd>{hit.reranker_score?.toFixed(4) ?? "Unavailable"}</dd>
+                            <dt>Matching terms</dt><dd>{hit.matched_terms?.join(", ") || "Unavailable"}</dd>
+                            <dt>Applied filters</dt><dd>{filters ? JSON.stringify(filters) : "Unavailable"}</dd>
+                          </dl>
+                        </details>
+                      )}
                       <div className="result-actions">
                         <button onClick={() => copy(hit)}>
                           {copied === hit.id ? (
@@ -689,7 +768,7 @@ export default function Home() {
   );
 }
 
-function highlight(text: string, query: string, exact: boolean) {
+function highlight(text: string, query: string, exact: boolean, variants: string[] = []) {
   if (!query) return text;
   const terms = exact
     ? [query]
@@ -697,6 +776,7 @@ function highlight(text: string, query: string, exact: boolean) {
         .trim()
         .split(/\s+/)
         .filter(Boolean)
+        .concat(variants)
         .sort((a, b) => b.length - a.length);
   const escaped = terms
     .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))

@@ -35,7 +35,7 @@ export default function ReaderPage() {
   const offset = Number(search.get("offset") ?? 0);
   const focusEnd = Number(search.get("end") ?? offset);
   const returnParams = new URLSearchParams();
-  for (const key of ["q", "exact", "period", "split"] as const) {
+  for (const key of ["q", "exact", "period", "split", "variants", "explain", "mode"] as const) {
     const value = search.get(key);
     if (value !== null) returnParams.set(key, value);
   }
