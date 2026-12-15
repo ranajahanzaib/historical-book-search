@@ -100,6 +100,7 @@ export default function Home() {
   }, [savedJSON]);
   const initialized = useRef(false);
   const [copied, setCopied] = useState("");
+  const [citationError, setCitationError] = useState("");
   const [showFilters, setShowFilters] = useState(true);
   const [error, setError] = useState("");
   const [splits, setSplits] = useState(["train", "validation", "test"]);
@@ -193,10 +194,17 @@ export default function Home() {
     window.dispatchEvent(new Event("folio:saved"));
   };
   const copy = async (hit: Hit) => {
-    const citation = `${hit.title}${hit.publication_date ? ` (${hit.publication_date})` : ""}, PG-19, ${hit.split} split, source character ${hit.start}–${hit.end}.`;
-    await navigator.clipboard.writeText(citation);
-    setCopied(hit.id);
-    setTimeout(() => setCopied(""), 1700);
+    try {
+      const response = await fetch(`/api/citations/${encodeURIComponent(hit.id)}`);
+      const citation = (await response.json()) as { error?: string; formats?: { text: string } };
+      if (!response.ok || !citation.formats) throw new Error(citation.error || "Citation unavailable.");
+      await navigator.clipboard.writeText(citation.formats.text);
+      setCitationError("");
+      setCopied(hit.id);
+      setTimeout(() => setCopied(""), 1700);
+    } catch (error) {
+      setCitationError(error instanceof Error ? error.message : "Could not copy the citation.");
+    }
   };
   const countLabel = useMemo(() => total.toLocaleString("en-US"), [total]);
   const visibleHits = useMemo(() => {
@@ -220,6 +228,7 @@ export default function Home() {
     const params = new URLSearchParams({
       offset: String(hit.start),
       end: String(hit.end),
+      passage: hit.id,
       q: submitted,
       exact: String(exact),
       period,
@@ -516,6 +525,12 @@ export default function Home() {
                 </button>
               </div>
             )}
+            {citationError && (
+              <div className="error-banner" role="alert">
+                {citationError}
+                <button onClick={() => setCitationError("")}>Dismiss</button>
+              </div>
+            )}
             {submitted && results.length > 0 && (
               <aside className="rights-notice">
                 <strong>Project Gutenberg text notice</strong>
@@ -634,6 +649,7 @@ export default function Home() {
                           )}{" "}
                           {saved.includes(hit.id) ? "Saved" : "Save passage"}
                         </button>
+                        <a href={`/citations/${encodeURIComponent(hit.id)}`}>Citation details</a>
                         <a href={readerHref(hit)}>
                           Read in book <ExternalLink size={12} />
                         </a>

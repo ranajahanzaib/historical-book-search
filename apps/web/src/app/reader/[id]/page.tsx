@@ -35,6 +35,8 @@ export default function ReaderPage() {
   const [error, setError] = useState("");
   const [size, setSize] = useState(19);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const passageId = search.get("passage");
   const offset = Number(search.get("offset") ?? 0);
   const focusEnd = Number(search.get("end") ?? offset);
   const returnParams = new URLSearchParams();
@@ -81,12 +83,18 @@ export default function ReaderPage() {
   }, [focusEnd, offset, params.id]);
 
   const copyCitation = async () => {
-    if (!data) return;
-    await navigator.clipboard.writeText(
-      `${data.book.title}${data.book.publication_date ? ` (${data.book.publication_date})` : ""}, PG-19 ${data.book.split} split, source character ${data.offset}.`,
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    if (!passageId) return;
+    try {
+      const response = await fetch(`/api/citations/${encodeURIComponent(passageId)}`);
+      const result = (await response.json()) as { error?: string; formats?: { text: string } };
+      if (!response.ok || !result.formats) throw new Error(result.error || "Citation unavailable.");
+      await navigator.clipboard.writeText(result.formats.text);
+      setCopyError("");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch (failure) {
+      setCopyError(failure instanceof Error ? failure.message : "Could not copy citation.");
+    }
   };
 
   return (
@@ -148,13 +156,17 @@ export default function ReaderPage() {
               >
                 <Plus size={14} />
               </button>
-              <i />
-              <button onClick={copyCitation}>
-                <Copy size={13} />
-                {copied ? "Copied" : "Copy source citation"}
-              </button>
+              {passageId && <>
+                <i />
+                <button onClick={copyCitation}>
+                  <Copy size={13} />
+                  {copied ? "Copied" : "Copy citation"}
+                </button>
+                <Link href={`/citations/${encodeURIComponent(passageId)}`}>Citation details</Link>
+              </>}
             </div>
           </div>
+          {copyError && <p role="alert">{copyError}</p>}
           <div className="reader-progress">
             <span
               style={{

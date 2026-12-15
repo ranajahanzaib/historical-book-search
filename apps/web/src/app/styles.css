@@ -1316,3 +1316,24 @@ body {
   color: var(--green);
   text-underline-offset: 2px;
 }
+
+.citation-page {
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  overflow-wrap: anywhere;
+}
+.citation-page h1 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 4rem); }
+.citation-page blockquote {
+  margin: 2rem 0;
+  padding-left: 1.25rem;
+  border-left: 2px solid #ad8950;
+  white-space: pre-wrap;
+  font-family: Georgia, serif;
+  font-size: 1.2rem;
+  line-height: 1.65;
+}
+.citation-page a { text-decoration: underline; }
+.citation-page select, .citation-page button { border: 1px solid #918b7c; padding: .5rem .75rem; }
+.citation-output { white-space: pre-wrap; padding: 1rem; border: 1px solid #918b7c; }
+.citation-checksum { font-family: monospace; font-size: .8rem; }
