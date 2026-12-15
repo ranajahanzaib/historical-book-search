@@ -1,5 +1,7 @@
 "use client";
 
+import type { CitationResponse } from "@folio/contracts";
+
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -14,16 +16,7 @@ const extensions: Record<Format, string> = {
   text: "txt", markdown: "md", bibtex: "bib", ris: "ris",
   "csl-json": "json", apa: "txt", mla: "txt", chicago: "txt",
 };
-type Citation = {
-  book: { title: string; publication_date: number | null; book_id: string };
-  passage: { id: string; text: string; start: number; end: number; paragraph: number };
-  generation: string;
-  segmentation_version: string;
-  source_checksum: string;
-  source_url: string;
-  permalink: string;
-  formats: Record<Format, string>;
-};
+type Citation = CitationResponse;
 
 export default function CitationPage() {
   const { id } = useParams<{ id: string }>();

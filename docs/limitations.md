@@ -6,4 +6,4 @@
 - Citation positions count Unicode code points in the downloaded UTF-8 text with original line endings preserved. They are not byte offsets or printed pages. Bibliographic styles use only the metadata available in the corpus. Previous corpus generations are not retained.
 - There is no relevance judgment set or benchmark result. PG-19's language-modeling splits do not supply search relevance judgments.
 - Saved passages use browser local storage and are not synced across devices.
-- A Go public API, semantic retrieval and a vector index are not provided.
+- Semantic retrieval and vector indexing require a configured provider.

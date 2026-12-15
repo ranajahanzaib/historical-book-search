@@ -32,7 +32,7 @@ The development sample is distinct from PG-19's full published counts (28,602 tr
 
 ## Quick start
 
-Requirements: Node.js, pnpm, Python 3.11 or later, and internet access for corpus acquisition.
+Requirements: Node.js, pnpm, Python 3.11 or later, Rust 1.90 or later, Go 1.26 or later, and internet access for corpus acquisition.
 
 ```bash
 make setup
@@ -68,9 +68,9 @@ make status
 
 ## Architecture and current limits
 
-The Next.js application serves the interface and a local API. The API delegates lexical retrieval to the Rust search service. The importer verifies source files and records passage offsets. The reader loads source text on demand and positions by Unicode character offset. Citations refer to the PG-19 transcription and do not imply a printed page number.
+The Next.js application serves the interface and a local API. The Go API delegates lexical retrieval to the Rust search service. See [API instructions](docs/api.md). The importer verifies source files and records passage offsets. The reader loads source text on demand and positions by Unicode character offset. Citations refer to the PG-19 transcription and do not imply a printed page number.
 
-The app provides a Next.js interface, a Rust lexical search service and local corpus analytics. A Go public API and semantic retrieval are not provided. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
+The app provides a Next.js interface, a Rust lexical search service and local corpus analytics. Semantic retrieval requires a configured provider. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
 
 An evaluation CLI can score explicitly supplied qrels and retrieval runs with standard ranking metrics, but this repository has no reviewed judgments or benchmark results yet. See [evaluation instructions](docs/evaluation.md).
 

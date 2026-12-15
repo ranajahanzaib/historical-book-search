@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReaderResponse } from "@folio/contracts";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,21 +14,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-type ReaderData = {
-  book: {
-    book_id: string;
-    title: string;
-    publication_date: number | null;
-    split: string;
-  };
-  text: string;
-  offset: number;
-  start: number;
-  end: number;
-  focus_start: number;
-  focus_end: number;
-  source_length: number;
-};
+type ReaderData = ReaderResponse;
 type CatalogMetadata = {
   book_id: string;
   catalog_match: number;
