@@ -1,11 +1,11 @@
 [workspace]
-members = ["crates/segmentation", "crates/ingestion"]
+members = ["crates/segmentation", "crates/ingestion", "crates/indexer", "crates/retrieval", "crates/citations", "services/search"]
 resolver = "2"
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.90"
 license = "MIT"
 
 [workspace.dependencies]

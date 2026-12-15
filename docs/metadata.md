@@ -1,6 +1,6 @@
 # Gutenberg metadata store
 
-The metadata importer joins the active PG-19 corpus to Project Gutenberg's official RDF catalog by verified ebook ID. It writes a normalized SQLite database in WAL mode at `data/indexes/folio-metadata.sqlite`. The lexical FTS index remains a derived search index, and the source files are never modified.
+The metadata importer joins the active PG-19 corpus to Project Gutenberg's official RDF catalog by verified ebook ID. It writes a normalized SQLite database in WAL mode at `data/indexes/folio-metadata.sqlite`. The Tantivy search index can use a completed metadata snapshot, and the source files are never modified.
 
 ## Import
 

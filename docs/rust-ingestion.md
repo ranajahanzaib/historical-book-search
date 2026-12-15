@@ -1,10 +1,10 @@
 # Rust ingestion and segmentation
 
-The Rust workspace reads complete UTF-8 source files without modifying them. It produces a source record, normalized text, structural spans, and overlapping passages. The existing SQLite search pipeline remains separate.
+The Rust workspace reads complete UTF-8 source files without modifying them. It produces a source record, normalized text, structural spans, and overlapping passages. The [search service](search-engine.md) uses compatible passage identifiers for existing citations.
 
 ## Build and run
 
-Install Rust 1.88 or later. From the repository root, run the CLI on a source file with a book ID and a snapshot identifier.
+Install Rust 1.90 or later. From the repository root, run the CLI on a source file with a book ID and a snapshot identifier.
 
 ```bash
 cargo run --locked --release -p folio-ingestion --bin folio-ingest -- file \

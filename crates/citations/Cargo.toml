@@ -1,0 +1,11 @@
+[package]
+name = "folio-citations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+sha2.workspace = true
+folio-segmentation.workspace = true
