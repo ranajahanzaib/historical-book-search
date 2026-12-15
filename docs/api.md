@@ -39,7 +39,7 @@ Lexical mode is the default. Hybrid mode requests the same filters from each pro
 
 Set `FOLIO_SEMANTIC_URL` to a provider's full search endpoint. It receives the same JSON request as the Rust service and must return `results`, `total` and `generation`, with each result matching the public search hit schema. A semantic result can include `similarity`. The provider must apply the requested split, year and language filters before ranking. The generation must match the active corpus.
 
-An optional `FOLIO_RERANK_URL` receives a JSON object with `query` and `results`. Return `{"scores":[{"id":"…","score":0.5}]}` to reorder candidates. Failed reranking produces a warning and preserves the previous ordering. No semantic or reranker scores are invented when a provider is unavailable.
+The [local embedding service](semantic-retrieval.md) provides a compatible reranking endpoint. An optional `FOLIO_RERANK_URL` receives a JSON object with `query` and `results`. Return `{"scores":[{"id":"…","score":0.5}]}` to reorder candidates. Failed reranking produces a warning and preserves the previous ordering. No semantic or reranker scores are invented when a provider is unavailable.
 
 ## Operations
 
