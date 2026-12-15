@@ -38,6 +38,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: latest-known
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -50,8 +55,8 @@ jobs:
       - name: Compile Python scripts
         run: python -m py_compile scripts/*.py
 
-      - name: Test citation engine
-        run: python -m unittest discover -s tests -v
+      - name: Test citations and analytics
+        run: uv run --locked --project pipelines/analytics python -m unittest discover -s tests -v
 
       - name: Build frontend
         run: pnpm build

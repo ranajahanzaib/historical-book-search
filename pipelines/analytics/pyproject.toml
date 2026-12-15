@@ -1,0 +1,11 @@
+[project]
+name = "folio-corpus-analytics"
+version = "0.1.0"
+description = "Corpus coverage and quality artifacts for Folio Index"
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=2.0.1",
+]
+
+[tool.uv]
+package = false
