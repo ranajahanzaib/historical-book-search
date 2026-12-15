@@ -12,6 +12,7 @@
 - **Reproducible Source Reader:** Open any result at its exact Unicode character offset (`/reader/[id]`), adjust reading text size, and copy a formatted source citation.
 - **Versioned citations:** Inspect verified passage references and export plain text, Markdown, BibTeX, RIS, CSL-JSON, APA, MLA or Chicago citations. See [citation instructions](docs/citations.md).
 - **Corpus analytics:** Build Parquet coverage and quality artifacts, DuckDB queries, and downloadable reports. See [analytics instructions](docs/analytics.md).
+- **Catalog metadata:** Enrich the corpus with a normalized Gutenberg metadata store and traceable dates. See [metadata instructions](docs/metadata.md).
 - **Light & dark themes:** Switch between paper-light and dark reading-room themes.
 - **Corpus integrity & evaluation tooling:** Verify every indexed passage offset against its raw book file (`scripts/verify_citations.py`) and compute IR ranking metrics from supplied qrels (`scripts/evaluate.py`).
 
@@ -68,7 +69,7 @@ make status
 
 The Next.js application serves the interface and a local API. The API delegates lexical retrieval to `scripts/search_index.py`, which queries the local SQLite FTS5 index. The ingestion script acquires source files, verifies integrity, creates passage offsets, builds an atomic index generation, and writes corpus status. The reader loads source text on demand and positions by Unicode character offset; the citation is exact to the PG-19 transcription and does not imply a printed page number.
 
-The app currently provides a Next.js interface and local API backed by SQLite FTS5. It does not include a Go public API, Rust/Tantivy service, semantic retrieval, Gutenberg catalog enrichment, or analytics workspace. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
+The app currently provides a Next.js interface and local API backed by SQLite FTS5. It does not include a Go public API, Rust/Tantivy service, semantic retrieval, or an analytics workspace. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
 
 An evaluation CLI can score explicitly supplied qrels and retrieval runs with standard ranking metrics, but this repository has no reviewed judgments or benchmark results yet. See [evaluation instructions](docs/evaluation.md).
 
