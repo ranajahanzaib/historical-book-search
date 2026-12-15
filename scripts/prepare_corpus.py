@@ -20,6 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from citations import SEGMENTATION_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw/pg19"
@@ -181,7 +182,7 @@ def main() -> None:
         text = raw.decode("utf-8", errors="strict")
         selected_sha256.append(sha)
         manifest["selected"].append({"book_id": book_id, "split": split, "source_url": f"https://storage.googleapis.com/deepmind-gutenberg/{obj['name']}", "generation": obj["generation"], "size_bytes": len(raw), "sha256": sha})
-        books.append({"book_id": book_id, "split": split, "title": title, "publication_date": int(row["publication_date"]) if row.get("publication_date", "").isdigit() else None, "source_characters": len(text)})
+        books.append({"book_id": book_id, "split": split, "title": title, "publication_date": int(row["publication_date"]) if row.get("publication_date", "").isdigit() else None, "source_characters": len(text), "source_sha256": sha})
         passage_count = 0
         batch = []
         for index, group in enumerate(paragraphs(text)):
@@ -199,14 +200,14 @@ def main() -> None:
         books[-1]["passage_count"] = passage_count
         print(f"[{number}/{len(selected)}] {split}/{book_id}.txt — {len(raw):,} bytes — {title}", flush=True)
 
-    generation = hashlib.sha256("\n".join(selected_sha256).encode()).hexdigest()[:16]
-    database.executemany("INSERT INTO corpus_meta VALUES (?, ?)", [("generation", generation), ("profile", args.profile), ("source", "Google DeepMind PG-19")])
+    generation = hashlib.sha256("\n".join([SEGMENTATION_VERSION, *selected_sha256]).encode()).hexdigest()[:16]
+    database.executemany("INSERT INTO corpus_meta VALUES (?, ?)", [("generation", generation), ("profile", args.profile), ("source", manifest["dataset"]), ("segmentation_version", SEGMENTATION_VERSION)])
     database.execute("INSERT INTO passages(passages) VALUES ('optimize')")
     database.commit()
     database.close()
     temporary_index.replace(index_path)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"profile": args.profile, "source": "Google DeepMind PG-19", "generation": generation, "books": len(books), "book_records": books}
+    payload = {"profile": args.profile, "source": manifest["dataset"], "generation": generation, "segmentation_version": SEGMENTATION_VERSION, "books": len(books), "book_records": books}
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest["generation"] = generation

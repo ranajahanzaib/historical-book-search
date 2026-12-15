@@ -1,28 +1,39 @@
 #!/usr/bin/env python3
-"""Verify that indexed passage text and recorded character offsets resolve."""
-import json
-import re
-import sqlite3
-from pathlib import Path
+"""Verify source checksums and indexed passage offsets for the active corpus."""
+import argparse
 
-ROOT = Path(__file__).resolve().parents[1]
-corpus = json.loads((ROOT / "data/processed/corpus-status.json").read_text(encoding="utf-8"))
-verified = 0
-active_source_key = None
-active_source_text = ""
-database = sqlite3.connect(ROOT / "data/indexes/pg19-search.sqlite")
-database.row_factory = sqlite3.Row
-for passage in database.execute("SELECT id, book_id, title, publication_date, split, text, start, end FROM passages ORDER BY split, book_id, start"):
-    source = ROOT / "data/raw/pg19" / passage["split"] / f"{passage['book_id']}.txt"
-    key = f"{passage['split']}/{passage['book_id']}"
-    if key != active_source_key:
-        with source.open(encoding="utf-8", newline="") as stream:
-            active_source_text = stream.read()
-        active_source_key = key
-    excerpt = active_source_text[passage["start"]:passage["end"]]
-    normalize = lambda value: re.sub(r"\s+", " ", value).strip()
-    if normalize(excerpt) != normalize(passage["text"]):
-        raise SystemExit(f"Offset mismatch at {passage['id']} ({passage['start']}–{passage['end']})")
-    verified += 1
-database.close()
-print(f"Verified {verified:,} passage offsets across {corpus['books']:,} PG-19 books ({corpus['generation']}).")
+from citations import CitationError, CitationStore
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--id", help="Verify one passage instead of the complete index")
+    args = parser.parse_args()
+    store = None
+    try:
+        store = CitationStore()
+        if args.id:
+            citation = store.resolve(args.id)
+            print(f"Verified {citation['passage']['id']} against its recorded source.")
+            return
+        count = 0
+        books = set()
+        for row in store.db.execute("SELECT id, book_id, split, text, start, end FROM passages ORDER BY split, book_id, start"):
+            try:
+                store.verify_row(row)
+            except CitationError as exc:
+                raise CitationError(exc.status, f"{row['id']}: {exc}") from exc
+            books.add((row["split"], row["book_id"]))
+            count += 1
+        if not count:
+            raise CitationError(409, "The index contains no passages.")
+        print(f"Verified {count:,} passages across {len(books):,} books ({store.generation}).")
+    except CitationError as exc:
+        raise SystemExit(f"Citation verification failed: {exc}") from exc
+    finally:
+        if store:
+            store.close()
+
+
+if __name__ == "__main__":
+    main()

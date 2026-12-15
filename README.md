@@ -10,6 +10,7 @@
 - **Period & split filtering:** Narrow results by publication period (`Before 1700`, `1700–1799`, `1800–1850`, `1851–1918`) and PG-19 dataset split (`train`, `validation`, `test`).
 - **Passages & Books views:** Inspect individual matching passages or deduplicate results by book, with sorting by relevance or publication date.
 - **Reproducible Source Reader:** Open any result at its exact Unicode character offset (`/reader/[id]`), adjust reading text size, and copy a formatted source citation.
+- **Versioned citations:** Inspect verified passage references and export plain text, Markdown, BibTeX, RIS, CSL-JSON, APA, MLA or Chicago citations. See [citation instructions](docs/citations.md).
 - **Light & dark themes:** Switch between paper-light and dark reading-room themes.
 - **Corpus integrity & evaluation tooling:** Verify every indexed passage offset against its raw book file (`scripts/verify_citations.py`) and compute IR ranking metrics from supplied qrels (`scripts/evaluate.py`).
 
