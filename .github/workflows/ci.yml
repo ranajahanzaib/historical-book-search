@@ -67,6 +67,18 @@ jobs:
       - name: Test corpus services
         run: uv run --locked --project pipelines/analytics python -m unittest discover -s tests -v
 
+      - name: Verify embedding pipeline and service
+        env:
+          PYTHONPATH: services/embeddings/src
+        run: |
+          uv lock --check --project services/embeddings
+          uv run --no-project --with pytest==9.2.0 --with ruff==0.17.7 sh -c '
+            set -e
+            ruff check services/embeddings/src pipelines/embeddings tests/embeddings
+            ruff format --check services/embeddings/src pipelines/embeddings tests/embeddings
+            python -m pytest -q tests/embeddings
+          '
+
       - name: Verify Rust ingestion and segmentation
         run: |
           cargo +stable fmt --all --check
