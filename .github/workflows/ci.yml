@@ -73,6 +73,13 @@ jobs:
           cargo +stable clippy --locked --workspace --all-targets -- -D warnings
           cargo +stable test --locked
 
+      - name: Verify public API
+        run: |
+          cd services/api
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
+
       - name: Verify source offsets across languages
         env:
           RUSTUP_TOOLCHAIN: stable

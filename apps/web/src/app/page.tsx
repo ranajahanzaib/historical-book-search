@@ -1,5 +1,8 @@
 "use client";
 
+import type { SearchHit, SearchResponse } from "@folio/contracts";
+import Link from "next/link";
+
 import {
   Archive,
   ArrowDownUp,
@@ -31,29 +34,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
-type Hit = {
-  id: string;
-  book_id: string;
-  title: string;
-  publication_date: number | null;
-  split: string;
-  passage: string;
-  start: number;
-  end: number;
-  score: number;
-};
-type Payload = {
-  corpus: {
-    profile: string;
-    source: string;
-    books: number;
-    passages: number;
-    generation: string;
-  };
-  results: Hit[];
-  total: number;
-  elapsed_ms: number;
-};
+type Hit = SearchHit;
+type Payload = SearchResponse;
 
 const years = [
   "Any period",
@@ -688,7 +670,7 @@ export default function Home() {
             About PG-19 <ExternalLink size={11} />
           </a>
           <span>·</span>
-          <a href="/api/health">System status</a>
+          <Link href="/api/health" prefetch={false}>System status</Link>
           <span>·</span>
           <a
             href="https://www.gutenberg.org/policy/terms_of_use"
