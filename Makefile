@@ -3,7 +3,7 @@ COUNT ?= 100
 PORT ?= 3006
 K ?= 10
 
-.PHONY: setup download import dev build lint typecheck verify-citations evaluate status down
+.PHONY: search-index setup download import dev build lint typecheck verify-citations evaluate status down
 setup:
 	pnpm install --frozen-lockfile
 
@@ -11,7 +11,10 @@ download import:
 	python3 scripts/prepare_corpus.py --profile $(PROFILE) --count $(COUNT)
 
 dev:
-	PORT=$(PORT) pnpm dev
+	PORT=$(PORT) sh scripts/dev.sh
+
+search-index:
+	sh scripts/prepare_search.sh
 
 build:
 	pnpm build

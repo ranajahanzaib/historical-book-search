@@ -6,7 +6,7 @@
 
 ## Key features
 
-- **Full-text lexical & exact-phrase search:** Queries a local SQLite FTS5 index with BM25 ranking (`scripts/search_index.py`) and supports case-insensitive exact-phrase matching against passage text.
+- **Full-text lexical & exact-phrase search:** Queries a local Tantivy index with BM25 ranking and supports case-insensitive literal matching. See [search instructions](docs/search-engine.md).
 - **Period & split filtering:** Narrow results by publication period (`Before 1700`, `1700–1799`, `1800–1850`, `1851–1918`) and PG-19 dataset split (`train`, `validation`, `test`).
 - **Passages & Books views:** Inspect individual matching passages or deduplicate results by book, with sorting by relevance or publication date.
 - **Reproducible Source Reader:** Open any result at its exact Unicode character offset (`/reader/[id]`), adjust reading text size, and copy a formatted source citation.
@@ -26,7 +26,7 @@
 
 ## Working development corpus
 
-The development profile contains 102 PG-19 books: 100 deterministically sampled training books, one validation book, and one test book. Full book files are downloaded from the official public bucket, checked against object size and MD5, and recorded with SHA-256 checksums. The sample contains 36,912 passages indexed in a local SQLite FTS5 full-text index. Exact phrase lookup checks source passage text; keyword retrieval uses SQLite BM25 over title and passage text.
+The development profile contains 102 PG-19 books: 100 deterministically sampled training books, one validation book, and one test book. Full book files are checked against object size and MD5, and recorded with SHA-256 checksums. The sample contains 36,912 passages.
 
 The development sample is distinct from PG-19's full published counts (28,602 train, 50 validation, 100 test). Semantic and hybrid retrieval are not available. No search benchmark or relevance judgments are included.
 
@@ -68,9 +68,9 @@ make status
 
 ## Architecture and current limits
 
-The Next.js application serves the interface and a local API. The API delegates lexical retrieval to `scripts/search_index.py`, which queries the local SQLite FTS5 index. The ingestion script acquires source files, verifies integrity, creates passage offsets, builds an atomic index generation, and writes corpus status. The reader loads source text on demand and positions by Unicode character offset; the citation is exact to the PG-19 transcription and does not imply a printed page number.
+The Next.js application serves the interface and a local API. The API delegates lexical retrieval to the Rust search service. The importer verifies source files and records passage offsets. The reader loads source text on demand and positions by Unicode character offset. Citations refer to the PG-19 transcription and do not imply a printed page number.
 
-The app currently provides a Next.js interface and local API backed by SQLite FTS5. It does not include a Go public API, Rust/Tantivy service, semantic retrieval, or an analytics workspace. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
+The app provides a Next.js interface, a Rust lexical search service and local corpus analytics. A Go public API and semantic retrieval are not provided. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
 
 An evaluation CLI can score explicitly supplied qrels and retrieval runs with standard ranking metrics, but this repository has no reviewed judgments or benchmark results yet. See [evaluation instructions](docs/evaluation.md).
 

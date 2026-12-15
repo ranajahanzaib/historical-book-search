@@ -177,7 +177,7 @@ def main() -> None:
     database = sqlite3.connect(temporary_index)
     database.execute("PRAGMA journal_mode=DELETE")
     database.execute("PRAGMA synchronous=NORMAL")
-    database.execute("CREATE VIRTUAL TABLE passages USING fts5(id UNINDEXED, book_id UNINDEXED, title, publication_date UNINDEXED, split UNINDEXED, text, start UNINDEXED, end UNINDEXED, tokenize='unicode61 remove_diacritics 2')")
+    database.execute("CREATE TABLE passages (id TEXT PRIMARY KEY, book_id TEXT NOT NULL, title TEXT NOT NULL, publication_date INTEGER, split TEXT NOT NULL, text TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL)")
     database.execute("CREATE TABLE corpus_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     insert_sql = "INSERT INTO passages (id, book_id, title, publication_date, split, text, start, end) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
     selected_sha256 = []
@@ -210,7 +210,6 @@ def main() -> None:
 
     generation = hashlib.sha256("\n".join([SEGMENTATION_VERSION, *selected_sha256]).encode()).hexdigest()[:16]
     database.executemany("INSERT INTO corpus_meta VALUES (?, ?)", [("generation", generation), ("profile", args.profile), ("source", manifest["dataset"]), ("segmentation_version", SEGMENTATION_VERSION)])
-    database.execute("INSERT INTO passages(passages) VALUES ('optimize')")
     database.commit()
     database.close()
     temporary_index.replace(index_path)

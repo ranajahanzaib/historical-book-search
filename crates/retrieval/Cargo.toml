@@ -1,0 +1,12 @@
+[package]
+name = "folio-retrieval"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+folio-indexer = { path = "../indexer" }
+tantivy = "0.27"
+serde.workspace = true
+regex.workspace = true
