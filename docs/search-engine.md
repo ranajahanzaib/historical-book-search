@@ -2,6 +2,8 @@
 
 The Rust search service uses Tantivy for BM25 retrieval. The index is built from verified full source files. It retains the existing line-group passage IDs and character ranges so previously published citations continue to resolve. The SQLite passage catalog remains available to the citation and metadata tools.
 
+For semantic-provider integration, reciprocal rank fusion, and reranker behavior, see [hybrid ranking](hybrid-ranking.md).
+
 ## Local setup
 
 Install Rust 1.90 or later, Python 3, Node.js and pnpm. Import a corpus first.

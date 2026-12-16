@@ -51,7 +51,7 @@ PG-19 contains books extracted from Project Gutenberg and published before 1919.
 - [PG-19 paper](https://arxiv.org/abs/1911.05507)
 - [Project Gutenberg offline catalogs](https://www.gutenberg.org/ebooks/offline_catalogs.html)
 
-To acquire a larger research sample, run `python3 scripts/prepare_corpus.py --profile research --count 3000`. A complete source-corpus import is available with `--profile full`, but full-corpus storage, duration, and resource use have not been measured. Index construction streams passage batches into a temporary SQLite index and processes one source book at a time.
+To acquire a larger research sample, run `make download PROFILE=research COUNT=3000`. To import every PG-19 split, run `make download PROFILE=full`; this downloads all 28,752 published source objects when available. The full profile ignores `COUNT`. Full-corpus storage, duration, and peak resource use have not been measured, so check available disk space before starting. The importer can resume interrupted downloads. See [corpus ingestion](docs/ingestion.md) for the files it creates and [performance notes](docs/performance.md) for measurement guidance.
 
 ## Commands
 
@@ -70,6 +70,36 @@ make status
 
 The Next.js application serves the interface and a local API. The Go API delegates lexical retrieval to the Rust search service. See [API instructions](docs/api.md). The importer verifies source files and records passage offsets. The reader loads source text on demand and positions by Unicode character offset. Citations refer to the PG-19 transcription and do not imply a printed page number.
 
+```mermaid
+flowchart LR
+  PG19[PG-19 source bucket] --> Importer[Python corpus importer]
+  Importer --> Sources[Raw books and manifest]
+  Importer --> Corpus[Corpus metadata JSON]
+  Importer --> PassageDB[Passage SQLite]
+  Corpus --> Export[Metadata export]
+  Catalog[Optional Gutenberg metadata] --> Export
+  Export --> Indexer[Rust Tantivy indexer]
+  Sources --> Indexer
+  Indexer --> SearchIndex[Tantivy index]
+  Browser --> Web[Next.js interface]
+  Web --> API[Go public API]
+  API --> Search[Rust search service]
+  Search --> SearchIndex
+  API --> Sources
+  API --> PassageDB
+  API -. optional .-> Embeddings[Embedding and reranking service]
+```
+
+See [the component and data flow guide](docs/architecture.md) for service boundaries and generation checks.
+
+## Project guides
+
+- [Architecture](docs/architecture.md) · [Ingestion](docs/ingestion.md) · [Text segmentation](docs/text-segmentation.md)
+- [Search engine](docs/search-engine.md) · [Semantic retrieval](docs/semantic-retrieval.md) · [Hybrid ranking](docs/hybrid-ranking.md)
+- [Citations](docs/citations.md) · [API](docs/api.md) · [Design system](docs/design-system.md)
+- [Deployment](docs/deployment.md) · [Performance](docs/performance.md) · [Attributions](docs/attributions.md)
+- [Dataset provenance](docs/dataset.md) · [Known limitations](docs/limitations.md)
+
 The app provides a Next.js interface, a Rust lexical search service and local corpus analytics. Passage encoding and reranking are available through the [local embedding service](docs/semantic-retrieval.md). Semantic retrieval requires a configured provider. Saved passages are stored in browser local storage. See [known limitations](docs/limitations.md).
 
 An evaluation CLI can score explicitly supplied qrels and retrieval runs with standard ranking metrics, but this repository has no reviewed judgments or benchmark results yet. See [evaluation instructions](docs/evaluation.md).
@@ -79,6 +109,7 @@ The importer downloads PG-19 metadata and books from their source repositories; 
 ## Attribution & Third-party Licenses
 
 Dependencies are resolved from their package registries during setup. Downloaded dataset files are excluded from the source tree and retain their source terms; see [dataset provenance](docs/dataset.md).
+For software, fonts, and optional models, see [attributions and third-party materials](docs/attributions.md).
 
 ## License & Custom Work
 

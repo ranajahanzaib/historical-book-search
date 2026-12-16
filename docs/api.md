@@ -35,6 +35,8 @@ Search and directory lists return an opaque `next_cursor` when more results are 
 
 ## Hybrid search
 
+The provider and ranking behavior is documented in [hybrid ranking](hybrid-ranking.md).
+
 Lexical mode is the default. Hybrid mode requests the same filters from each provider before reciprocal rank fusion. Each provider contributes up to 500 candidates. The reported total is the size of the resulting candidate window. When the semantic provider is unavailable, hybrid mode returns lexical results and a warning. Semantic-only requests return 503 when the provider is unavailable.
 
 Set `FOLIO_SEMANTIC_URL` to a provider's full search endpoint. It receives the same JSON request as the Rust service and must return `results`, `total` and `generation`, with each result matching the public search hit schema. A semantic result can include `similarity`. The provider must apply the requested split, year and language filters before ranking. The generation must match the active corpus.
