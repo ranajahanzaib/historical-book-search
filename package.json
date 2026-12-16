@@ -9,5 +9,8 @@
     "lint": "pnpm --dir apps/web lint",
     "typecheck": "pnpm --dir apps/web exec tsc --noEmit",
     "corpus:dev": "python3 scripts/prepare_corpus.py --profile dev"
+  },
+  "dependencies": {
+    "tslib": "^2.9.1"
   }
 }

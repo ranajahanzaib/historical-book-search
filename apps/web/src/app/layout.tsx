@@ -6,6 +6,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/instrument-serif/400.css";
 import type { Metadata } from "next";
 import "./styles.css";
+import { QueryProvider } from "../components/QueryProvider";
 
 export const metadata: Metadata = {
   title: "Folio Index — Search the written past",
@@ -18,7 +19,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><QueryProvider>{children}</QueryProvider></body>
     </html>
   );
 }
