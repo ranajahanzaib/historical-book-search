@@ -121,14 +121,10 @@ export default function ReaderPage() {
       signal: controller.signal,
     })
       .then(async (response) => {
-        if (response.ok)
-          setContents(
-            (
-              (await response.json()) as {
-                headings: Array<{ label: string; position: number }>;
-              }
-            ).headings,
-          );
+        if (response.ok) {
+          const body = (await response.json()) as { headings?: Array<{ label: string; position: number }> };
+          setContents(Array.isArray(body.headings) ? body.headings : []);
+        }
       })
       .catch(() => {});
     return () => controller.abort();
