@@ -2,6 +2,8 @@
 
 The Rust workspace reads complete UTF-8 source files without modifying them. It produces a source record, normalized text, structural spans, and overlapping passages. The [search service](search-engine.md) uses compatible passage identifiers for existing citations.
 
+The `folio-ingest` CLI emits JSON documents for inspection and downstream processing. The active Tantivy index build uses the same `crates/segmentation` source-offset primitives while preserving the published line-group passage IDs. See [the full corpus ingestion flow](ingestion.md) and [segmentation and offset conventions](text-segmentation.md).
+
 ## Build and run
 
 Install Rust 1.90 or later. From the repository root, run the CLI on a source file with a book ID and a snapshot identifier.

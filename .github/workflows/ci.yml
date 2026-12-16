@@ -90,6 +90,7 @@ jobs:
           cd services/api
           test -z "$(gofmt -l .)"
           go vet ./...
+          go test -run '^TestOpenAPIContract$' ./internal/api
           go test -race ./...
 
       - name: Verify source offsets across languages

@@ -2,6 +2,8 @@
 
 The embedding service encodes queries and passages with Sentence Transformers. The pipeline stores normalized float32 passage vectors in a versioned SQLite database. The optional cross-encoder reranks candidate passages for the public API.
 
+How provider results combine with lexical ranking is documented in [hybrid ranking](hybrid-ranking.md).
+
 ## Setup
 
 Install uv and Python 3.12. From the repository root run
