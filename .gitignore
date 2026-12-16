@@ -9,6 +9,8 @@ test/node_modules
 # Testing
 coverage
 .nyc_output
+apps/web/playwright-report/
+apps/web/test-results/
 test/**/out*
 test/**/next-env.d.ts
 .DS_Store
