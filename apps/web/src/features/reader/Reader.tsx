@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReaderTools } from "../../hooks/useReaderTools";
 
 type ReaderData = ReaderResponse;
@@ -40,7 +40,7 @@ export default function ReaderPage() {
     note,
     update: updateReaderTools,
   } = useReaderTools(params.id, offset);
-  const [noteDraft, setNoteDraft] = useState("");
+  const noteField = useRef<HTMLTextAreaElement>(null);
   const [noteSaved, setNoteSaved] = useState(false);
   const [bookSearch, setBookSearch] = useState("");
   const [bookMatches, setBookMatches] = useState<
@@ -114,10 +114,6 @@ export default function ReaderPage() {
       .catch(() => {});
     return () => controller.abort();
   }, [params.id]);
-
-  useEffect(() => {
-    setNoteDraft(note);
-  }, [note]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -347,17 +343,16 @@ export default function ReaderPage() {
               <label className="reader-note-field">
                 Reading note
                 <textarea
-                  value={noteDraft}
-                  onChange={(e) => {
-                    setNoteDraft(e.target.value);
-                    setNoteSaved(false);
-                  }}
+                  key={params.id + ":" + note}
+                  ref={noteField}
+                  defaultValue={note}
+                  onChange={() => setNoteSaved(false)}
                   placeholder="Private note for this book"
                 />
               </label>
               <button
                 onClick={() => {
-                  updateReaderTools({ note: noteDraft });
+                  updateReaderTools({ note: noteField.current?.value ?? "" });
                   setNoteSaved(true);
                 }}
               >

@@ -16,6 +16,11 @@ import { getJSON } from "../../lib/api";
 
 export function SearchWorkspace() {
   const params = useSearchParams();
+  return <Workspace key={params.toString()} />;
+}
+
+function Workspace() {
+  const params = useSearchParams();
   const router = useRouter();
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [split, setSplit] = useState(params.get("split") ?? "");
@@ -27,17 +32,6 @@ export function SearchWorkspace() {
   const [selected, setSelected] = useState("");
   const [preview, setPreview] = useState<ReaderResponse | null>(null);
   const row = useRef<HTMLDivElement>(null);
-  const queryString = params.toString();
-  useEffect(() => {
-    const current = new URLSearchParams(queryString);
-    setQuery(current.get("q") ?? "");
-    setSplit(current.get("split") ?? "");
-    setMode((current.get("mode") as SearchMode) || "lexical");
-    setYearFrom(current.get("year_from") ?? "");
-    setYearTo(current.get("year_to") ?? "");
-    setSelected("");
-    setPreview(null);
-  }, [queryString]);
   const request = new URLSearchParams(params.toString());
   const search = useQuery({
     queryKey: ["search-workspace", request.toString()],
