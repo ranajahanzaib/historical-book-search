@@ -5,11 +5,11 @@
   --paper-deep: #ece8df;
   --surface: #fffefa;
   --ink: #202822;
-  --muted: #687068;
-  --faint: #8d948b;
+  --muted: #596057;
+  --faint: #626961;
   --green: #264d3d;
   --green-soft: #e7eee8;
-  --gold: #ad8950;
+  --gold: #70521e;
   --burgundy: #783f45;
   --line: #d9d5ca;
   --highlight: #eedb98;
@@ -1302,6 +1302,11 @@ body {
   color: var(--muted);
   font: 11px/1.55 var(--sans);
 }
+.rights-notice a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .rights-notice strong {
   display: block;
   margin-bottom: 4px;
@@ -1312,11 +1317,6 @@ body {
 .rights-notice p {
   margin: 0;
 }
-.rights-notice a {
-  color: var(--green);
-  text-underline-offset: 2px;
-}
-
 .citation-page {
   max-width: 850px;
   margin: 0 auto;

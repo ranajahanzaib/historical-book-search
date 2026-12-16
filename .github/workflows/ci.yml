@@ -99,3 +99,12 @@ jobs:
 
       - name: Build frontend
         run: pnpm build
+
+      - name: Test frontend components
+        run: pnpm --dir apps/web test
+
+      - name: Install browser for frontend workflows
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+
+      - name: Test frontend browser workflows
+        run: pnpm --dir apps/web test:e2e
