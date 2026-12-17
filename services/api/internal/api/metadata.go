@@ -106,7 +106,7 @@ func (s *Store) Metadata(ctx context.Context, id, requested string) (any, error)
 	result["values"] = group
 	return result, nil
 }
-func (s *Store) Directory(ctx context.Context, kind, id string, offset, limit int) (any, error) {
+func (s *Store) Directory(ctx context.Context, kind, id string, offset, limit int, query string) (any, error) {
 	snap, err := s.snapshot(ctx, "")
 	if err != nil {
 		return nil, err
@@ -114,9 +114,9 @@ func (s *Store) Directory(ctx context.Context, kind, id string, offset, limit in
 	var rows []map[string]any
 	switch kind {
 	case "authors":
-		rows, err = queryMaps(ctx, s.MetadataDB, `SELECT DISTINCT a.id,a.name,a.source_uri FROM authors a JOIN book_agents b ON b.author_id=a.id WHERE b.snapshot_id=? AND (?='' OR a.id=?) ORDER BY a.name,a.id`, snap, id, id)
+		rows, err = queryMaps(ctx, s.MetadataDB, `SELECT DISTINCT a.id,a.name,a.source_uri FROM authors a JOIN book_agents b ON b.author_id=a.id WHERE b.snapshot_id=? AND (?='' OR a.id=?) AND (?='' OR instr(lower(coalesce(a.name,'')),lower(?))>0) ORDER BY a.name,a.id`, snap, id, id, query, query)
 	case "subjects":
-		rows, err = queryMaps(ctx, s.MetadataDB, `SELECT DISTINCT s.id,s.name,s.scheme FROM subjects s JOIN book_subjects b ON b.subject_id=s.id WHERE b.snapshot_id=? AND (?='' OR s.id=?) ORDER BY s.name,s.id`, snap, id, id)
+		rows, err = queryMaps(ctx, s.MetadataDB, `SELECT s.id,s.name,s.scheme,COUNT(DISTINCT b.book_id) AS books FROM subjects s JOIN book_subjects b ON b.subject_id=s.id WHERE b.snapshot_id=? AND (?='' OR s.id=?) AND (?='' OR instr(lower(s.name),lower(?))>0) GROUP BY s.id ORDER BY CASE WHEN ?<>'' THEN COUNT(DISTINCT b.book_id) ELSE 0 END DESC,s.name,s.id`, snap, id, id, query, query, query)
 	}
 	if err != nil {
 		return nil, err

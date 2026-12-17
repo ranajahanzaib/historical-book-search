@@ -93,13 +93,18 @@ func intPtr(n int) *int { return &n }
 
 type SearchOptions struct {
 	SearchInput
-	Mode      string
-	Diversity int
-	Cursor    string
+	Mode       string
+	Diversity  int
+	Cursor     string
+	SkipRerank bool
 }
 
 func parseSearch(q url.Values) (SearchOptions, error) {
 	o := SearchOptions{Mode: q.Get("mode"), Cursor: q.Get("cursor")}
+	if v := q.Get("skip_rerank"); v != "" && v != "true" && v != "false" {
+		return o, fail(400, "Invalid reranking flag.")
+	}
+	o.SkipRerank = q.Get("skip_rerank") == "true"
 	if v := q.Get("exact"); v != "" && v != "true" && v != "false" {
 		return o, fail(400, "Invalid exact flag.")
 	}
@@ -376,7 +381,7 @@ func (s *SearchService) Search(ctx context.Context, o SearchOptions, generation 
 			}
 		}
 	}
-	if o.Mode == "hybrid" && s.RerankURL != "" && len(hits) > 0 {
+	if o.Mode == "hybrid" && !o.SkipRerank && s.RerankURL != "" && len(hits) > 0 {
 		var ranked struct {
 			Scores []struct {
 				ID    string  `json:"id"`

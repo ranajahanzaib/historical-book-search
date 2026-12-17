@@ -320,6 +320,14 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "skip_rerank",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Skip the configured hybrid reranker."
           }
         ],
         "responses": {
@@ -1287,6 +1295,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1528,6 +1544,14 @@
           {
             "name": "cursor",
             "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -2380,6 +2404,161 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/research/atlas": {
+      "get": {
+        "operationId": "researchAtlas",
+        "description": "Active corpus coverage and catalog statistics.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Record unavailable"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/research/frequency": {
+      "get": {
+        "operationId": "researchFrequency",
+        "description": "Literal counts in overlapping indexed passages by year.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Record unavailable"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/research/quality": {
+      "get": {
+        "operationId": "researchQuality",
+        "description": "Books matching a data quality issue.",
+        "parameters": [
+          {
+            "name": "issue",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Record unavailable"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/research/{kind}/{id}": {
+      "get": {
+        "operationId": "researchExplore",
+        "description": "Author or subject works and related catalog records.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "404": {
+            "description": "Record unavailable"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         }
       }

@@ -30,6 +30,11 @@ The OpenAPI document is available at `GET /api/v1/openapi.json` and in [the cont
 - `/metadata/{id}`, `/authors`, `/authors/{id}`, `/subjects` and `/subjects/{id}` read completed catalog snapshots.
 - `/evaluation` and `/evaluation/{id}` expose stored evaluation runs and metrics.
 - `/analytics/report` downloads the current report using `format=md|json` and `document=report|limitations`.
+- `/research/atlas` reports corpus coverage and catalog subject frequencies.
+- `/research/authors/{id}` and `/research/subjects/{id}` return indexed works, shared subjects and related records. Subject records also include co-occurrence edges.
+- `/research/frequency?q=term` counts literal occurrences and words in indexed passages by year. Overlapping passages contribute independently.
+- `/research/quality?issue=missing_dates` lists books for a quality issue. Supported issues also include `missing_authors`, `missing_subjects`, `unmatched`, `duplicate_sources` and `missing_checksums`. Use `offset` to page through results.
+- Author and subject directories accept `q` for name filtering. Search accepts `skip_rerank=true` to retain the hybrid ranking before reranking.
 
 Search and directory lists return an opaque `next_cursor` when more results are available. Reuse the same query and limit with that cursor. Search permits a maximum limit of 100. Book diversity limits passages per book within the candidate window.
 
@@ -46,6 +51,8 @@ The [local embedding service](semantic-retrieval.md) provides a compatible reran
 ## Operations
 
 The server propagates request cancellation and applies a ten-second deadline. It supports gzip responses, configured CORS origins, per-address rate limiting, structured request logs and graceful shutdown. Set `FOLIO_RATE_PER_MINUTE` to change the default limit of 120 requests per minute. Rate limiting uses the direct peer address and does not trust forwarded headers. Deployments behind a shared proxy should enforce their own client limits at the proxy.
+
+Set `FOLIO_EMBEDDING_URL` to the embedding service origin to enable its health probe on the system page. When unset, the probe uses the configured reranker origin if available.
 
 ## Verification
 

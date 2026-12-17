@@ -6,6 +6,7 @@ import "@fontsource/instrument-serif/400-italic.css";
 import "@fontsource/instrument-serif/400.css";
 import type { Metadata } from "next";
 import "./styles.css";
+import "./research.css";
 import { QueryProvider } from "../components/QueryProvider";
 
 export const metadata: Metadata = {
