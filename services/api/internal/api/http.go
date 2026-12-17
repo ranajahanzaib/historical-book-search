@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -129,10 +130,34 @@ func (s *Server) Handler() http.Handler {
 			return nil, fail(400, "Invalid split.")
 		}
 		books := []Book{}
+		query := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+		order := r.URL.Query().Get("sort")
+		if order != "" && order != "chronological" && order != "grouped" {
+			return nil, fail(400, "Invalid book order.")
+		}
 		for _, b := range s.Store.Corpus.Records {
-			if split == "" || b.Split == split {
+			if split != "" && b.Split != split {
+				continue
+			}
+			matches := query == "" || strings.Contains(strings.ToLower(b.Title), query)
+			for _, author := range b.Authors {
+				matches = matches || strings.Contains(strings.ToLower(author), query)
+			}
+			if matches {
 				books = append(books, b)
 			}
+		}
+		if order != "" {
+			sort.SliceStable(books, func(i, j int) bool {
+				a, b := books[i], books[j]
+				if order == "grouped" && a.Split != b.Split {
+					return a.Split < b.Split
+				}
+				if a.Year == nil || b.Year == nil {
+					return a.Year != nil && b.Year == nil
+				}
+				return *a.Year < *b.Year
+			})
 		}
 		total := len(books)
 		offset = min(offset, total)
@@ -150,6 +175,12 @@ func (s *Server) Handler() http.Handler {
 			return nil, err
 		}
 		return s.Store.BookReader(r.PathValue("id"), offset, end)
+	}))
+	mux.HandleFunc("GET /api/v1/books/{id}/contents", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		return s.Store.BookContents(r.PathValue("id"))
+	}))
+	mux.HandleFunc("GET /api/v1/books/{id}/find", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		return s.Store.BookFind(r.PathValue("id"), r.URL.Query().Get("q"))
 	}))
 	citation := s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		return s.Store.Citation(r.Context(), r.PathValue("id"), r.URL.Query(), s.PublicOrigin)
@@ -232,7 +263,7 @@ func (s *Server) listPage(r *http.Request, kind string) (int, int, string, error
 	if err != nil {
 		return 0, 0, "", err
 	}
-	fp := digest([]byte(s.Store.Corpus.Generation + "|" + kind + "|" + r.URL.Query().Get("split") + "|" + strconv.Itoa(limit)))
+	fp := digest([]byte(s.Store.Corpus.Generation + "|" + kind + "|" + r.URL.Query().Get("split") + "|" + r.URL.Query().Get("q") + "|" + r.URL.Query().Get("sort") + "|" + strconv.Itoa(limit)))
 	cursor := r.URL.Query().Get("cursor")
 	rawOffset := r.URL.Query().Get("offset")
 	if cursor != "" && rawOffset != "" {
