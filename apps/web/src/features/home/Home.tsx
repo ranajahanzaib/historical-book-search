@@ -3,6 +3,7 @@
 import type { SearchHit, SearchMode, SearchResponse } from "@folio/contracts";
 import { SpellingEditor, type Variants } from "../../components/SpellingEditor";
 import Link from "next/link";
+import { ResearchMenu } from "../../components/ResearchMenu";
 
 import {
   Archive,
@@ -270,7 +271,8 @@ export default function Home() {
             Search
           </a>
           <a href="/library">Reading room</a>
-          <a href="#about">About the corpus</a>
+          <Link href="/corpus">About the corpus</Link>
+          <ResearchMenu/>
         </nav>
         <div className="top-actions">
           <span className="corpus-pill">

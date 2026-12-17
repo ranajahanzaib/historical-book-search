@@ -99,6 +99,22 @@ func (s *Server) Handler() http.Handler {
 		return map[string]any{"status": "ok", "app": "Folio Index", "corpus": map[string]any{"profile": s.Store.Corpus.Profile, "source": s.Store.Corpus.Source, "books": s.Store.Corpus.Books, "passages": s.Store.Corpus.Passages, "generation": s.Store.Corpus.Generation}}, nil
 	}))
 	mux.HandleFunc("GET /api/v1/corpus", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) { return s.Store.Corpus, nil }))
+	mux.HandleFunc("GET /api/v1/research/atlas", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		return s.Store.ResearchAtlas(r.Context())
+	}))
+	mux.HandleFunc("GET /api/v1/research/frequency", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		return s.Store.ResearchFrequency(r.Context(), r.URL.Query().Get("q"))
+	}))
+	mux.HandleFunc("GET /api/v1/research/quality", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		offset, err := number(r.URL.Query().Get("offset"), 0, 0, 1000000)
+		if err != nil {
+			return nil, err
+		}
+		return s.Store.ResearchQuality(r.Context(), r.URL.Query().Get("issue"), offset)
+	}))
+	mux.HandleFunc("GET /api/v1/research/{kind}/{id}", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
+		return s.Store.ResearchExplore(r.Context(), r.PathValue("kind"), r.PathValue("id"))
+	}))
 	mux.HandleFunc("GET /api/v1/search", s.route(func(_ http.ResponseWriter, r *http.Request) (any, error) {
 		start := time.Now()
 		opts, err := parseSearch(r.URL.Query())
@@ -198,7 +214,7 @@ func (s *Server) Handler() http.Handler {
 			if err != nil {
 				return nil, err
 			}
-			result, err := s.Store.Directory(r.Context(), kind, r.PathValue("id"), offset, limit)
+			result, err := s.Store.Directory(r.Context(), kind, r.PathValue("id"), offset, limit, strings.TrimSpace(r.URL.Query().Get("q")))
 			if err != nil {
 				return nil, err
 			}
@@ -244,6 +260,7 @@ func (s *Server) Handler() http.Handler {
 				status["lexical_status"] = "unavailable"
 			}
 		}
+		s.researchSystem(r.Context(), status)
 		return status, nil
 	}))
 	mux.HandleFunc("GET /api/v1/analytics/report", s.route(s.report))

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArchiveNav } from "../../../components/ArchiveNav";
 import { getJSON } from "../../../lib/api";
+import { SaveToCollection } from "../../../features/research/collectionStore";
 type Citation = {
   book: {
     book_id: string;
@@ -80,6 +81,8 @@ export default function PassagePage() {
                   Book record
                 </Link>
               </div>
+              <SaveToCollection kind="passage" id={id}/>
+              <Link className="quiet-button" href={"/similar?id="+encodeURIComponent(id)}>Compare passages</Link>
               <section className="book-excerpt">
                 <h2>Citation formats</h2>
                 {Object.entries(data.formats).map(([format, value]) => (

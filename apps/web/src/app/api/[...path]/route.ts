@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const allowed = new Set([
   "health", "corpus", "search", "books", "passages", "citations", "metadata",
-  "authors", "subjects", "evaluation", "system", "analytics", "openapi.json",
+  "authors", "subjects", "evaluation", "system", "analytics", "research", "openapi.json",
 ]);
 
 export async function GET(

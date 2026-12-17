@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResearchMenu } from "./ResearchMenu";
 import { BookOpen } from "lucide-react";
 export function ArchiveNav({ active }: { active?: string }) {
   return (
@@ -25,6 +26,7 @@ export function ArchiveNav({ active }: { active?: string }) {
             {label}
           </Link>
         ))}
+        <ResearchMenu/>
       </nav>
       <span className="corpus-pill">
         <i /> PG-19 · full-text archive

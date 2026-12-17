@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArchiveNav } from "../../../components/ArchiveNav";
 import { getJSON } from "../../../lib/api";
+import { SaveToCollection } from "../../../features/research/collectionStore";
 type Metadata = {
   catalog_title?: string | null;
   catalog_match?: number;
@@ -78,6 +79,7 @@ export default function BookPage() {
                   Search within archive
                 </Link>
               </div>
+              <SaveToCollection kind="book" id={id}/>
               <section className="book-excerpt">
                 <div className="section-kicker">OPENING SOURCE EXCERPT</div>
                 <pre>{book.data.text}</pre>

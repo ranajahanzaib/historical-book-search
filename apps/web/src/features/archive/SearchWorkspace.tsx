@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getJSON } from "../../lib/api";
+import { SaveToCollection } from "../research/collectionStore";
 
 export function SearchWorkspace() {
   const params = useSearchParams();
@@ -271,6 +272,7 @@ function Workspace() {
                   Passage details →
                 </Link>
               )}
+              {selected && <SaveToCollection kind="passage" id={selected}/>}
             </>
           ) : (
             <div className="preview-empty">
